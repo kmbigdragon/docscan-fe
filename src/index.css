@@ -1,0 +1,116 @@
+/* Layer order: Tailwind preflight < Mantine components < Tailwind utilities, so utility classes
+   can restyle Mantine components. */
+@layer theme, base, mantine, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@mantine/core/styles.layer.css';
+@import '@mantine/notifications/styles.layer.css';
+
+/* Tailwind's `dark:` follows Mantine's color scheme attribute. */
+@custom-variant dark (&:where([data-mantine-color-scheme='dark'], [data-mantine-color-scheme='dark'] *));
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-rise: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-flash: flash 0.45s ease-out both;
+  --animate-scan-line: scan-line 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes flash {
+    from {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes scan-line {
+    0%,
+    100% {
+      top: 4%;
+    }
+    50% {
+      top: 94%;
+    }
+  }
+}
+
+/* Design tokens shared by Tailwind (bg-surface, text-muted...) and Mantine (brand palette). */
+@theme inline {
+  --color-brand-0: var(--mantine-color-brand-0);
+  --color-brand-1: var(--mantine-color-brand-1);
+  --color-brand-2: var(--mantine-color-brand-2);
+  --color-brand-3: var(--mantine-color-brand-3);
+  --color-brand-4: var(--mantine-color-brand-4);
+  --color-brand-5: var(--mantine-color-brand-5);
+  --color-brand-6: var(--mantine-color-brand-6);
+  --color-brand-7: var(--mantine-color-brand-7);
+  --color-brand-8: var(--mantine-color-brand-8);
+  --color-brand-9: var(--mantine-color-brand-9);
+
+  --color-canvas: var(--app-canvas);
+  --color-surface: var(--app-surface);
+  --color-surface-2: var(--app-surface-2);
+  --color-line: var(--app-line);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+}
+
+:root {
+  --app-canvas: #f5f5f2;
+  --app-surface: #ffffff;
+  --app-surface-2: #efeee9;
+  --app-line: #e4e2dc;
+  --app-ink: #18181d;
+  --app-muted: #6c6c78;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --app-canvas: #0d0e12;
+  --app-surface: #15171c;
+  --app-surface-2: #1c1f26;
+  --app-line: #272a33;
+  --app-ink: #ecedf2;
+  --app-muted: #989bab;
+}
+
+html,
+body {
+  background-color: var(--app-canvas);
+  color: var(--app-ink);
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--mantine-color-brand-5) 30%, transparent);
+}
+
+/* Paper-like dotted backdrop used behind scanned pages. */
+.bg-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--app-ink) 9%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

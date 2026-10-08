@@ -1,0 +1,10 @@
+{
+  "name": "DocScan · Quét tài liệu",
+  "short_name": "DocScan",
+  "description": "Quét tài liệu ngay trên trình duyệt, xử lý 100% trên thiết bị.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f2",
+  "theme_color": "#5359f5",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
