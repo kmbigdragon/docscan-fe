@@ -7,6 +7,11 @@ export interface Settings {
   defaultAspect: AspectKey
   /** Capture automatically once the detected outline stays still. */
   autoCapture: boolean
+  /**
+   * Let docscan-ml's page segmentation model help on photos the classical detector is unsure about
+   * (cluttered desk, white paper on a light table, covered page edges). Downloads ~0.5 MB once.
+   */
+  smartDetect: boolean
   /** Photos are downscaled to this longest side when imported. */
   maxSourceSide: number
   /** JPEG quality of scanned pages, 0..1. */
@@ -18,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultFilter: 'magic',
   defaultAspect: 'auto',
   autoCapture: true,
+  smartDetect: true,
   maxSourceSide: 3000,
   jpegQuality: 0.88,
   pdfPageSize: 'auto',

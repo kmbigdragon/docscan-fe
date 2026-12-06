@@ -36,16 +36,20 @@ export function AppHeader({ children }: { children?: ReactNode }) {
 }
 
 function EngineStatus() {
-  const { status, version, error } = useScannerStatus();
+  const { status, version, error, model } = useScannerStatus();
   const label =
     status === "ready"
-      ? `DocScan v${version} · C++/OpenCV`
+      ? `DocScan v${version} · C++/OpenCV${model.status === "ready" ? " + AI" : ""}`
       : status === "error"
         ? "Lỗi tải WebAssembly"
         : "Đang tải WebAssembly…";
+  const detail =
+    model.status === "ready"
+      ? "Bộ xử lý ảnh và mô hình AI nhận diện trang chạy ngay trong trình duyệt"
+      : "Bộ xử lý ảnh chạy ngay trong trình duyệt";
   return (
     <Tooltip
-      label={error ?? "Bộ xử lý ảnh chạy ngay trong trình duyệt"}
+      label={error ?? detail}
       multiline
       maw={260}
     >

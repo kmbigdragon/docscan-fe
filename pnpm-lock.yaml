@@ -36,8 +36,11 @@ importers:
         specifier: ^3.49.0
         version: 3.49.0(react@19.3.0)
       docscan:
-        specifier: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v0.1.0/docscan-0.1.0.tgz
-        version: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v0.1.0/docscan-0.1.0.tgz
+        specifier: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-1.0.1.tgz
+        version: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-1.0.1.tgz
+      docscan-ml:
+        specifier: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-ml-1.0.1.tgz
+        version: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-ml-1.0.1.tgz
       idb:
         specifier: ^8.0.4
         version: 8.0.4
@@ -841,9 +844,14 @@ packages:
   detect-node-es@1.1.0:
     resolution: {integrity: sha512-ypdmJU/TbBby2Dxibuv7ZLW3Bs1QEmM7nHjEANfohJLvE0XVujisn1qPJcZxg+qDucsr+bP6fLD1rPS3AhJ7EQ==}
 
-  docscan@https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v0.1.0/docscan-0.1.0.tgz:
-    resolution: {integrity: sha512-oiwjSChwrusCvKrQ0ZoGeqC7vvgJLIFzjLAJjEokX7thC6Uo3GjLFbdodVsKQMBeZZZmkf2hcwltKd+aaYPzvA==, tarball: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v0.1.0/docscan-0.1.0.tgz}
-    version: 0.1.0
+  docscan-ml@https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-ml-1.0.1.tgz:
+    resolution: {integrity: sha512-xZZU1wrT76XI1R0/2VSFL9leiFwKV4ZWZQywuiyzv/Lhz9BRl8KIRk0OrAY2oFCkmhtF5CVG7EWeET2PRLgnjA==, tarball: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-ml-1.0.1.tgz}
+    version: 1.0.1
+    engines: {node: '>=18'}
+
+  docscan@https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-1.0.1.tgz:
+    resolution: {integrity: sha512-n09OGkaxeL01DIYC7X1pcouP8mVxpauYjAbuBshGcubdgCOVmRtxTagrrnKGxZMvYpU+12leoG6o41hlxZZYDw==, tarball: https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-1.0.1.tgz}
+    version: 1.0.1
     engines: {node: '>=18'}
 
   dom-helpers@5.2.1:
@@ -2078,7 +2086,9 @@ snapshots:
 
   detect-node-es@1.1.0: {}
 
-  docscan@https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v0.1.0/docscan-0.1.0.tgz: {}
+  docscan-ml@https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-ml-1.0.1.tgz: {}
+
+  docscan@https://github.com/kmbigdragon/bigdragon-docscan/releases/download/v1.0.1/docscan-1.0.1.tgz: {}
 
   dom-helpers@5.2.1:
     dependencies:

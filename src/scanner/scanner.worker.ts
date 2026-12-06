@@ -4,10 +4,46 @@
 
 import { AspectRatio, createDocScanner, type DocScanner, type Quad, type RgbaImage } from 'docscan'
 import wasmUrl from 'docscan/docscan.wasm?url'
+import type { PageSegmenter } from 'docscan-ml'
+import modelWasmUrl from 'docscan-ml/docscan-ml.wasm?url'
 import type { AspectKey, Detection, EnhanceMode, NormQuad, RenderParams, Rotation } from '../types'
 import type { Method, ScannerApi, WorkerRequest, WorkerResponse } from './protocol'
 
 const scannerReady = createDocScanner({ locateFile: () => wasmUrl })
+
+// ---- docscan-ml ------------------------------------------------------------------------------
+// The page segmentation model is a separate ~0.5 MB module: Vite puts the dynamic import in its own
+// chunk, so the core scanner starts as fast as without it. docscan only runs the model on photos
+// its classical detector is unsure about (about a quarter of them).
+
+let modelLoading: Promise<PageSegmenter> | undefined
+/** Set once loaded: live camera frames use the model from then on, and never wait for it. */
+let loadedModel: PageSegmenter | undefined
+
+function loadSegmenter(): Promise<PageSegmenter> {
+  if (!modelLoading) {
+    const loading = import('docscan-ml')
+      .then(({ createPageSegmenter }) => createPageSegmenter({ locateFile: () => modelWasmUrl }))
+      .then((model) => (loadedModel = model))
+    // A failed download (e.g. offline) is tried again by the next photo.
+    loading.catch(() => {
+      if (modelLoading === loading) modelLoading = undefined
+    })
+    modelLoading = loading
+  }
+  return modelLoading
+}
+
+/** The model for one detection; undefined (classical detection only) if it is off or unavailable. */
+async function modelFor(useModel: boolean): Promise<PageSegmenter | undefined> {
+  if (!useModel) return undefined
+  try {
+    return await loadSegmenter()
+  } catch (error) {
+    console.warn('docscan-ml unavailable, detecting without it:', error)
+    return undefined
+  }
+}
 
 const DETECT_SIDE = 1024 // docscan works at 640px internally; a bit more keeps corners precise
 const PREVIEW_SIDE = 1600
@@ -114,12 +150,13 @@ function toPixels(corners: NormQuad, width: number, height: number): Quad {
   return corners.map(({ x, y }) => ({ x: x * width, y: y * height })) as Quad
 }
 
-function detectIn(scanner: DocScanner, image: ImageData, minAreaRatio?: number): Detection {
-  const { found, confidence, corners } = scanner.detect(image, { minAreaRatio })
+function detectIn(scanner: DocScanner, image: ImageData, model: PageSegmenter | undefined, minAreaRatio?: number): Detection {
+  const { found, confidence, corners, usedPageMask } = scanner.detect(image, { minAreaRatio, segmenter: model })
   return {
     found,
     confidence,
     corners: corners.map(({ x, y }) => ({ x: x / image.width, y: y / image.height })) as NormQuad,
+    usedModel: usedPageMask,
   }
 }
 
@@ -144,27 +181,35 @@ const handlers: Handlers = {
     return { version: (await scannerReady).version }
   },
 
-  async ingest({ key, file, maxSide }) {
+  async loadModel() {
+    const model = await loadSegmenter()
+    const info = model.modelInfo
+    return { version: model.version, name: info?.name ?? 'custom', parameters: info?.parameters ?? 0 }
+  },
+
+  async ingest({ key, file, maxSide, useModel }) {
     const scanner = await scannerReady
+    const model = await modelFor(useModel)
     const original = await decode(file)
     const canvas = drawScaled(original, maxSide)
     original.close()
 
     // Work from the local canvas: a cached bitmap may be evicted by another request meanwhile.
-    const detection = detectIn(scanner, pixels(drawScaled(canvas, DETECT_SIDE)))
+    const detection = detectIn(scanner, pixels(drawScaled(canvas, DETECT_SIDE)), model)
     remember(key, { bitmap: await createImageBitmap(canvas) })
     const [source, thumb] = await Promise.all([jpeg(canvas, 0.92), jpeg(drawScaled(canvas, THUMB_SIDE), 0.8)])
     return { source, width: canvas.width, height: canvas.height, thumb, detection }
   },
 
-  async detect({ key, source }) {
+  async detect({ key, source, useModel }) {
     const scanner = await scannerReady
+    const model = await modelFor(useModel)
     const { bitmap } = await getSource(key, source)
-    return detectIn(scanner, pixels(drawScaled(bitmap, DETECT_SIDE)))
+    return detectIn(scanner, pixels(drawScaled(bitmap, DETECT_SIDE)), model)
   },
 
-  async detectFrame({ frame }) {
-    return detectIn(await scannerReady, frame, 0.12)
+  async detectFrame({ frame, useModel }) {
+    return detectIn(await scannerReady, frame, useModel ? loadedModel : undefined, 0.12)
   },
 
   async render({ key, source, params, quality, jpegQuality, thumbSide }) {

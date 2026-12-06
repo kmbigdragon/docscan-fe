@@ -3,7 +3,7 @@ import { notifications } from '@mantine/notifications'
 import { IconDatabase, IconRestore, IconShieldCheck, IconTrash } from '@tabler/icons-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { formatBytes } from '../lib/format'
-import { useScannerStatus } from '../scanner/client'
+import { useScannerStatus, type ModelStatus } from '../scanner/client'
 import { clearAll } from '../storage/db'
 import { useSettings } from '../state/settings'
 import { closeSettings, useSettingsDrawer } from '../state/ui'
@@ -14,6 +14,7 @@ export function SettingsDrawer() {
   const opened = useSettingsDrawer((state) => state.opened)
   const settings = useSettings()
   const version = useScannerStatus((state) => state.version)
+  const model = useScannerStatus((state) => state.model)
 
   return (
     <Drawer
@@ -48,6 +49,19 @@ export function SettingsDrawer() {
           description="Chụp khi khung tài liệu được giữ yên khoảng 1 giây."
           checked={settings.autoCapture}
           onChange={(event) => settings.update({ autoCapture: event.currentTarget.checked })}
+        />
+        <Switch
+          className="mt-5"
+          label="Nhận diện thông minh (AI)"
+          description={
+            <>
+              Dùng thêm một mô hình AI nhỏ cho ảnh khó: bàn bừa bộn, giấy trắng trên nền sáng, mép giấy bị che. Tải
+              khoảng 0,5 MB một lần, chạy ngay trên thiết bị.
+              <ModelState model={model} />
+            </>
+          }
+          checked={settings.smartDetect}
+          onChange={(event) => settings.update({ smartDetect: event.currentTarget.checked })}
         />
       </Section>
 
@@ -126,11 +140,35 @@ export function SettingsDrawer() {
       <p className="mt-8 text-center text-xs text-muted">
         Lõi xử lý: docscan {version ?? '…'} (C++ / OpenCV → WebAssembly)
         <br />
+        {model.status === 'ready' && (
+          <>
+            Mô hình AI: {model.info.name}, {formatParameters(model.info.parameters)} tham số (docscan-ml {model.info.version}, ncnn)
+            <br />
+          </>
+        )}
         Tài liệu chỉ được lưu trong trình duyệt này (IndexedDB).
       </p>
     </Drawer>
   )
 }
+
+/** Download state of the model, under its switch; nothing once it is ready or turned off. */
+function ModelState({ model }: { model: ModelStatus }) {
+  if (model.status === 'loading') {
+    return <span className="mt-1 block">Đang tải mô hình…</span>
+  }
+  if (model.status === 'error') {
+    return (
+      <span className="mt-1 block text-red-500">
+        Không tải được mô hình ({model.error}). Ảnh vẫn được nhận diện theo cách thường; tắt rồi bật lại để thử lần nữa.
+      </span>
+    )
+  }
+  return null
+}
+
+const formatParameters = (count: number) =>
+  `${(count / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} triệu`
 
 function StorageInfo() {
   const [estimate, setEstimate] = useState<{ usage: number; quota: number; persisted: boolean } | null>(null)

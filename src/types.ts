@@ -15,10 +15,18 @@ export type PdfPageSize = 'auto' | 'a4' | 'letter'
 
 export interface Detection {
   found: boolean
-  /** Heuristic score in [0, 1] reported by docscan. */
+  /**
+   * docscan's score in [0, 1], on one scale with or without the page model: above ~0.7 the outline
+   * is almost always right; below `LOW_CONFIDENCE` the user should check it.
+   */
   confidence: number
   corners: NormQuad
+  /** The page segmentation model (docscan-ml) took part: the photo was hard for edges alone. */
+  usedModel: boolean
 }
+
+/** Below this confidence a found outline is shown as uncertain (the live camera's bar too). */
+export const LOW_CONFIDENCE = 0.5
 
 /** Everything needed to re-create a scanned page from its source photo. */
 export interface RenderParams {

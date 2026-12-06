@@ -38,12 +38,31 @@ export interface VariantsRequest {
   side: number
 }
 
+/** The docscan-ml page segmentation model, once loaded. */
+export interface ModelInfo {
+  /** docscan-ml version (the same as docscan's). */
+  version: string
+  name: string
+  parameters: number
+}
+
+/**
+ * Detection requests say whether docscan-ml may run (the "smart detection" setting). The worker
+ * then runs it only on photos the classical detector is unsure about.
+ */
+interface WithModel {
+  useModel: boolean
+}
+
 /** Worker methods: request payload and result type. */
 export interface ScannerApi {
   init: { req: Record<string, never>; res: { version: string } }
-  ingest: { req: { key: string; file: Blob; maxSide: number }; res: IngestResult }
-  detect: { req: { key: string; source: Blob }; res: Detection }
-  detectFrame: { req: { frame: ImageData }; res: Detection }
+  /** Downloads docscan-ml ahead of the first hard photo. */
+  loadModel: { req: Record<string, never>; res: ModelInfo }
+  ingest: { req: { key: string; file: Blob; maxSide: number } & WithModel; res: IngestResult }
+  detect: { req: { key: string; source: Blob } & WithModel; res: Detection }
+  /** Live camera: uses the model only once it is loaded, never waits for it. */
+  detectFrame: { req: { frame: ImageData } & WithModel; res: Detection }
   render: { req: RenderRequest; res: RenderResult }
   variants: { req: VariantsRequest; res: Record<EnhanceMode, Blob> }
   release: { req: { key: string }; res: null }

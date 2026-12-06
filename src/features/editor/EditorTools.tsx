@@ -14,7 +14,7 @@ import { FULL_FRAME, isValidQuad } from '../../lib/geometry'
 import { scanner } from '../../scanner/client'
 import { notifyError } from '../../state/actions'
 import { updateDraft, useSession, type Draft } from '../../state/session'
-import { ASPECTS, FILTERS, type EnhanceMode, type Rotation } from '../../types'
+import { ASPECTS, FILTERS, LOW_CONFIDENCE, type EnhanceMode, type Rotation } from '../../types'
 import { useObjectUrl } from '../../storage/hooks'
 import { Chip, PanelLabel, ToolButton } from './controls'
 import { useFilterVariants } from './usePreview'
@@ -86,9 +86,17 @@ function DetectionStatus({ draft }: { draft: Draft }) {
       </Status>
     )
   }
+  const percent = Math.round(detection.confidence * 100)
+  if (detection.confidence < LOW_CONFIDENCE) {
+    return (
+      <Status tone="warn" icon={<IconAlertTriangle size={16} />}>
+        Đã tìm thấy viền nhưng chưa chắc chắn (độ tin cậy {percent}%). Hãy kiểm tra lại 4 góc.
+      </Status>
+    )
+  }
   return (
     <Status tone="ok" icon={<IconCircleCheckFilled size={16} />}>
-      Đã nhận diện viền · độ tin cậy {Math.round(detection.confidence * 100)}%
+      Đã nhận diện viền{detection.usedModel && ' nhờ mô hình AI'} · độ tin cậy {percent}%
     </Status>
   )
 }

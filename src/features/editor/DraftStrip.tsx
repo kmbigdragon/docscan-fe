@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { isValidQuad } from '../../lib/geometry'
 import { scanner } from '../../scanner/client'
 import { removeDrafts, setActiveDraft, type Draft } from '../../state/session'
+import { LOW_CONFIDENCE } from '../../types'
 
 interface DraftStripProps {
   drafts: Draft[]
@@ -19,7 +20,9 @@ export function DraftStrip({ drafts, activeId, onAddCamera, onAddFiles }: DraftS
       <div className="scrollbar-none flex items-center gap-2.5 overflow-x-auto px-3 py-3 sm:px-4">
         {drafts.map((draft, index) => {
           const active = draft.id === activeId
-          const warning = !isValidQuad(draft.params.corners) || draft.detection?.found === false
+          const { detection } = draft
+          const warning =
+            !isValidQuad(draft.params.corners) || (!!detection && (!detection.found || detection.confidence < LOW_CONFIDENCE))
           return (
             <div key={draft.id} className="relative shrink-0 pt-1.5 pr-1.5">
               <button

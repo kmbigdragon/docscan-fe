@@ -1,7 +1,8 @@
 # DocScan · ứng dụng quét tài liệu
 
 Ứng dụng web quét tài liệu kiểu CamScanner, **chạy hoàn toàn trên trình duyệt** (không có backend),
-dùng thư viện [`docscan`](../docscan) (C++/OpenCV → WebAssembly) để nhận diện viền, nắn phối cảnh và lọc ảnh.
+dùng thư viện [`docscan`](../docscan) v1.0.1 (C++/OpenCV → WebAssembly) để nhận diện viền, nắn phối cảnh và lọc ảnh,
+cùng gói `docscan-ml` (mô hình AI nhỏ chạy bằng ncnn → WebAssembly) để nhận diện trang trong ảnh khó.
 
 React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4
 
@@ -9,6 +10,10 @@ React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4
 
 - **Chụp bằng camera** với khung viền nhận diện theo thời gian thực, **tự động chụp** khi tài liệu được giữ yên,
   đèn flash (nếu thiết bị hỗ trợ), đổi camera, chụp liên tiếp nhiều trang.
+- **Nhận diện thông minh (AI)**: với ảnh khó (bàn bừa bộn, giấy trắng trên nền sáng, mép giấy bị che), mô hình
+  phân đoạn trang của `docscan-ml` giúp tìm đúng viền. Nó chỉ chạy khi cách nhận diện thường không chắc chắn
+  (khoảng 1/4 số ảnh), tải thêm khoảng 0,5 MB một lần, và tắt được trong Cài đặt. Khung có độ tin cậy thấp
+  được đánh dấu để người dùng kiểm tra lại.
 - **Nhập ảnh**: chọn file, kéo thả vào trang, hoặc dán (Ctrl+V). Ảnh HEIC/PNG/WEBP… được chuẩn hoá về JPEG,
   áp dụng hướng EXIF.
 - **Chỉnh khung**: kéo 4 góc hoặc 4 cạnh, kính lúp phóng to khi kéo góc, phím mũi tên để chỉnh tinh,
@@ -22,11 +27,11 @@ React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4
 
 ## Chạy
 
-Cần Node ≥ 22 và pnpm. Thư viện `docscan` phải được build trước (thư mục `../docscan/dist`):
+Cần Node ≥ 22 và pnpm. `docscan` và `docscan-ml` được cài từ tarball của bản phát hành
+[v1.0.1 trên GitHub](https://github.com/kmbigdragon/bigdragon-docscan/releases/tag/v1.0.1), nên không cần build
+thư viện:
 
 ```bash
-cd ../docscan && npm install && npm run build   # một lần, xem README của docscan
-cd ../docscan-app
 pnpm install
 pnpm dev          # http://localhost:5173
 pnpm build        # kiểm tra kiểu + build vào dist/
@@ -34,7 +39,17 @@ pnpm preview      # chạy thử bản build
 pnpm lint
 ```
 
-`docscan` được liên kết bằng `link:../docscan`, nên sửa và build lại thư viện là app dùng ngay bản mới.
+**Nâng cấp docscan**: cài cả hai tarball của bản mới, luôn cùng số phiên bản:
+
+```bash
+pnpm add https://github.com/kmbigdragon/bigdragon-docscan/releases/download/vX.Y.Z/docscan-X.Y.Z.tgz \
+         https://github.com/kmbigdragon/bigdragon-docscan/releases/download/vX.Y.Z/docscan-ml-X.Y.Z.tgz
+```
+
+**Sửa thư viện và app cùng lúc**: liên kết thẳng tới thư mục `../docscan`, đã build sẵn
+(`npm run build && npm run build:ml` trong docscan):
+`pnpm add link:../docscan link:../docscan/packages/docscan-ml`. Mỗi lần build lại thư viện, app dùng ngay bản mới;
+`vite.config.ts` đã cho dev server đọc `../docscan`. Nhớ cài lại tarball của bản phát hành trước khi commit.
 
 ### Thử camera trên điện thoại
 
@@ -47,10 +62,10 @@ thì màn hình camera sẽ báo lỗi và đề xuất **"Chụp bằng ứng d
 
 ```
 src/
-├── scanner/            docscan chạy trong Web Worker
-│   ├── scanner.worker.ts   giải mã ảnh, detect/warp/enhance, mã hoá JPEG (OffscreenCanvas)
+├── scanner/            docscan + docscan-ml chạy trong Web Worker
+│   ├── scanner.worker.ts   giải mã ảnh, detect (+ mô hình AI)/warp/enhance, mã hoá JPEG (OffscreenCanvas)
 │   ├── protocol.ts         kiểu dữ liệu của các lệnh worker
-│   └── client.ts           RPC dạng Promise phía giao diện + trạng thái tải WASM
+│   └── client.ts           RPC dạng Promise phía giao diện + trạng thái tải WASM và mô hình
 ├── storage/            IndexedDB (idb): tài liệu, trang, thông báo thay đổi giữa các tab
 ├── state/              zustand: phiên quét (ảnh chưa lưu), cài đặt (localStorage), router (hash), actions
 ├── lib/                hình học tứ giác, ghi PDF, ghi ZIP, định dạng, tải file
@@ -68,12 +83,19 @@ nên cùng một khung dùng được cho ảnh xem trước (~1600 px) và bả
 `warp` → `enhance` → xoay → JPEG. Camera gửi khung hình ~480 px cho `detect` mỗi ~90 ms; khung viền được nội suy
 mượt ở 60 fps.
 
+**Mô hình AI (docscan-ml).** Worker tải `docscan-ml` bằng `import()` động: Vite tách nó thành chunk riêng (~6 KB JS
+và `docscan-ml.wasm` ~1,1 MB, ~0,5 MB khi nén), nên lần mở app đầu tiên vẫn nhanh như trước. Sau khi lõi `docscan`
+sẵn sàng, mô hình được tải nền nếu "Nhận diện thông minh" đang bật. `detect` chạy bộ nhận diện cổ điển trước, và chỉ
+chạy mô hình khi độ tin cậy dưới 0.7 (cascade của docscan). Khi nhập ảnh, worker chờ mô hình tải xong. Với camera,
+worker chỉ dùng mô hình khi nó đã sẵn sàng, không chờ, để khung viền hiện ngay. Nếu không tải được mô hình (mất
+mạng…), ảnh vẫn được nhận diện theo cách thường, và ảnh nhập sau sẽ thử tải lại.
+
 **Dữ liệu cá nhân.** Mọi thứ nằm trên thiết bị:
 
 | Nơi lưu | Nội dung |
 | --- | --- |
 | IndexedDB `docscan-app` | Tài liệu, trang: ảnh nguồn (để sửa lại khung/bộ lọc sau), ảnh đã quét, thumbnail, thông số quét |
-| localStorage `docscan-app:settings` | Cài đặt (bộ lọc/tỉ lệ mặc định, tự động chụp, chất lượng, khổ PDF) |
+| localStorage `docscan-app:settings` | Cài đặt (bộ lọc/tỉ lệ mặc định, tự động chụp, nhận diện thông minh, chất lượng, khổ PDF) |
 | localStorage `docscan-app:sort` | Kiểu sắp xếp thư viện |
 | localStorage `mantine-color-scheme-value` | Giao diện sáng/tối |
 

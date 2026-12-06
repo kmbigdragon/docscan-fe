@@ -20,11 +20,10 @@ import { addImages, ingestPhoto, notifyError } from '../../state/actions'
 import { goBack, navigate } from '../../state/router'
 import { removeDrafts, useSession } from '../../state/session'
 import { useSettings } from '../../state/settings'
-import type { Detection, NormQuad } from '../../types'
+import { LOW_CONFIDENCE, type Detection, type NormQuad } from '../../types'
 
 const FRAME_SIDE = 480 // live detection runs on a small copy of the video frame
 const DETECT_INTERVAL_MS = 90
-const MIN_CONFIDENCE = 0.5
 const STILL_SHIFT = 0.02 // corners moving less than this (normalized) count as "held still"
 const REARM_SHIFT = 0.07 // movement that re-arms auto-capture after a shot (e.g. turning the page)
 const HOLD_MS = 1100
@@ -183,7 +182,7 @@ export function CameraPage({ returnToEditor }: { returnToEditor: boolean }) {
   const onDetection = useEffectEvent((detection: Detection) => {
     const t = tracker.current
     const now = performance.now()
-    if (detection.found && detection.confidence >= MIN_CONFIDENCE) {
+    if (detection.found && detection.confidence >= LOW_CONFIDENCE) {
       const shift = t.last ? maxCornerShift(t.last, detection.corners) : 1
       t.last = t.target = detection.corners
       t.lost = 0
