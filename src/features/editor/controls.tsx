@@ -11,7 +11,7 @@ export function ToolButton(props: { icon: Icon; label: string; onClick: () => vo
       type="button"
       onClick={props.onClick}
       disabled={props.disabled}
-      className={`flex min-w-18 flex-1 flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 text-[11px] font-medium transition disabled:opacity-35 lg:flex-row lg:gap-2.5 lg:px-3 lg:text-[13px] ${
+      className={`flex min-w-18 flex-1 flex-col items-center gap-1.5 rounded-lg px-2 py-2.5 text-[11px] font-medium transition disabled:opacity-35 lg:flex-row lg:gap-2.5 lg:px-3 lg:text-[13px] ${
         props.active ? 'bg-brand-6/20 text-brand-2' : 'text-white/80 hover:bg-white/7 hover:text-white'
       }`}
     >
@@ -27,9 +27,9 @@ export function Chip(props: { selected: boolean; onClick: () => void; children: 
       type="button"
       aria-pressed={props.selected}
       onClick={props.onClick}
-      className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition ${
+      className={`shrink-0 rounded-md border px-3.5 py-1.5 text-[13px] font-medium transition ${
         props.selected
-          ? 'border-brand-4 bg-brand-6 text-white shadow-[0_4px_14px_-4px_rgba(83,89,245,0.7)]'
+          ? 'border-brand-4 bg-brand-6 text-white'
           : 'border-white/12 text-white/75 hover:border-white/25 hover:text-white'
       }`}
     >
@@ -40,7 +40,7 @@ export function Chip(props: { selected: boolean; onClick: () => void; children: 
 
 export function Tabs<T extends string>(props: { value: T; onChange: (value: T) => void; items: { value: T; label: string; icon: Icon }[] }) {
   return (
-    <div role="tablist" className="flex rounded-xl bg-white/6 p-1">
+    <div role="tablist" className="flex rounded-lg bg-white/6 p-1">
       {props.items.map(({ value, label, icon: Icon }) => (
         <button
           key={value}
@@ -48,8 +48,8 @@ export function Tabs<T extends string>(props: { value: T; onChange: (value: T) =
           role="tab"
           aria-selected={props.value === value}
           onClick={() => props.onChange(value)}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition ${
-            props.value === value ? 'bg-white text-neutral-900 shadow' : 'text-white/65 hover:text-white'
+          className={`flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-sm font-semibold transition ${
+            props.value === value ? 'bg-white text-neutral-900' : 'text-white/65 hover:text-white'
           }`}
         >
           <Icon size={17} stroke={1.8} />

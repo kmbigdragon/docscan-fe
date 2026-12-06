@@ -7,7 +7,7 @@ import {
   IconMaximize,
   IconRotate,
   IconRotateClockwise,
-  IconWand,
+  IconScan,
 } from '@tabler/icons-react'
 import { useState, type ReactNode } from 'react'
 import { FULL_FRAME, isValidQuad } from '../../lib/geometry'
@@ -42,7 +42,7 @@ export function CropTools({ draft }: { draft: Draft }) {
     <div className="space-y-4">
       <DetectionStatus draft={draft} />
       <div className="scrollbar-none -mx-1 flex items-center gap-1 overflow-x-auto px-1 lg:flex-col lg:items-stretch lg:overflow-visible">
-        <ToolButton icon={IconWand} label={detecting ? 'Đang tìm…' : 'Tự động nhận diện'} onClick={autoDetect} disabled={detecting} />
+        <ToolButton icon={IconScan} label={detecting ? 'Đang tìm…' : 'Tự động nhận diện'} onClick={autoDetect} disabled={detecting} />
         <ToolButton
           icon={IconMaximize}
           label="Lấy toàn ảnh"
@@ -96,7 +96,7 @@ function DetectionStatus({ draft }: { draft: Draft }) {
   }
   return (
     <Status tone="ok" icon={<IconCircleCheckFilled size={16} />}>
-      Đã nhận diện viền{detection.usedModel && ' nhờ mô hình AI'} · độ tin cậy {percent}%
+      Đã nhận diện viền{detection.usedModel && ' (nâng cao)'} · độ tin cậy {percent}%
     </Status>
   )
 }
@@ -156,7 +156,7 @@ function FilterCard(props: { label: string; blob: Blob | null; selected: boolean
     <button type="button" aria-pressed={props.selected} onClick={props.onSelect} className="group flex min-w-0 flex-col items-center gap-1.5">
       <div
         className={`relative grid aspect-3/4 w-full place-items-center overflow-hidden rounded-lg border-2 bg-white/4 transition ${
-          props.selected ? 'border-brand-4 shadow-[0_0_0_4px_rgba(120,128,253,0.22)]' : 'border-transparent group-hover:border-white/20'
+          props.selected ? 'border-brand-4' : 'border-transparent group-hover:border-white/20'
         }`}
       >
         {url ? (
@@ -165,7 +165,7 @@ function FilterCard(props: { label: string; blob: Blob | null; selected: boolean
           <div className="size-full animate-pulse bg-white/10" />
         )}
         {props.selected && (
-          <span className="absolute right-1 bottom-1 grid size-5 place-items-center rounded-full bg-brand-6 text-white shadow">
+          <span className="absolute right-1 bottom-1 grid size-5 place-items-center rounded-full bg-brand-6 text-white">
             <IconCheck size={12} stroke={3} />
           </span>
         )}

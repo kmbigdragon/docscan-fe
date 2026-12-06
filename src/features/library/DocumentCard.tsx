@@ -16,19 +16,19 @@ import { pageUrl } from '../../storage/hooks'
 import { attempt, exportImages, exportPdf } from '../../state/actions'
 import { documentPath, navigate } from '../../state/router'
 
-export function DocumentCard({ doc, index }: { doc: DocumentSummary; index: number }) {
+export function DocumentCard({ doc }: { doc: DocumentSummary }) {
   return (
-    <article className="group relative animate-rise" style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}>
+    <article className="group relative">
       <button
         type="button"
         onClick={() => navigate(documentPath(doc.id))}
-        className="block w-full rounded-2xl text-left outline-offset-4"
+        className="block w-full rounded-lg text-left outline-offset-4"
       >
         <div className="relative aspect-3/4">
           {doc.pageCount > 1 && (
-            <div className="absolute inset-0 translate-x-1.25 translate-y-1.25 rotate-[2.5deg] rounded-xl border border-line bg-surface shadow-sm transition-transform duration-300 group-hover:translate-x-2 group-hover:rotate-[4deg]" />
+            <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-lg border border-line bg-surface" />
           )}
-          <div className="relative h-full overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_24px_-14px_rgba(0,0,0,0.25)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_22px_40px_-18px_rgba(30,30,90,0.4)]">
+          <div className="relative h-full overflow-hidden rounded-lg border border-line bg-surface shadow-sm transition-colors group-hover:border-brand-5">
             {doc.cover ? (
               <img
                 src={pageUrl(doc.cover, 'thumb')}
@@ -48,7 +48,7 @@ export function DocumentCard({ doc, index }: { doc: DocumentSummary; index: numb
               </div>
             )}
           </div>
-          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-sm bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
             <IconFiles size={12} />
             {doc.pageCount}
           </span>

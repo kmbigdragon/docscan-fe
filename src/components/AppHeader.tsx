@@ -19,7 +19,7 @@ import { Logo } from "./Logo";
 
 export function AppHeader({ children }: { children?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/80 backdrop-blur-xl supports-backdrop-filter:bg-canvas/65">
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         {children ?? <Logo />}
         <div className="flex-1" />
@@ -39,21 +39,21 @@ function EngineStatus() {
   const { status, version, error, model } = useScannerStatus();
   const label =
     status === "ready"
-      ? `DocScan v${version} · C++/OpenCV${model.status === "ready" ? " + AI" : ""}`
+      ? `DocScan v${version} · C++/OpenCV`
       : status === "error"
-        ? "Lỗi tải WebAssembly"
-        : "Đang tải WebAssembly…";
+        ? "Lỗi tải bộ xử lý"
+        : "Đang tải bộ xử lý…";
   const detail =
     model.status === "ready"
-      ? "Bộ xử lý ảnh và mô hình AI nhận diện trang chạy ngay trong trình duyệt"
-      : "Bộ xử lý ảnh chạy ngay trong trình duyệt";
+      ? "Ảnh được xử lý ngay trong trình duyệt (C++/OpenCV → WebAssembly), kèm mô hình nhận diện trang docscan-ml"
+      : "Ảnh được xử lý ngay trong trình duyệt (C++/OpenCV → WebAssembly)";
   return (
     <Tooltip
       label={error ?? detail}
       multiline
       maw={260}
     >
-      <div className="hidden items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted md:flex">
+      <div className="hidden items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-muted md:flex">
         <span className="relative flex size-2">
           {status === "loading" && (
             <span className="absolute inset-0 animate-ping rounded-full bg-amber-400" />

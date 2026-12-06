@@ -52,11 +52,11 @@ export function SettingsDrawer() {
         />
         <Switch
           className="mt-5"
-          label="Nhận diện thông minh (AI)"
+          label="Nhận diện nâng cao"
           description={
             <>
-              Dùng thêm một mô hình AI nhỏ cho ảnh khó: bàn bừa bộn, giấy trắng trên nền sáng, mép giấy bị che. Tải
-              khoảng 0,5 MB một lần, chạy ngay trên thiết bị.
+              Dùng thêm mô hình nhận diện trang (docscan-ml) cho ảnh khó: bàn bừa bộn, giấy trắng trên nền sáng, mép
+              giấy bị che. Tải khoảng 0,5 MB một lần, chạy ngay trên thiết bị.
               <ModelState model={model} />
             </>
           }
@@ -142,7 +142,8 @@ export function SettingsDrawer() {
         <br />
         {model.status === 'ready' && (
           <>
-            Mô hình AI: {model.info.name}, {formatParameters(model.info.parameters)} tham số (docscan-ml {model.info.version}, ncnn)
+            Mô hình nhận diện trang: {model.info.name}, {formatParameters(model.info.parameters)} tham số (docscan-ml{' '}
+            {model.info.version}, ncnn)
             <br />
           </>
         )}
@@ -188,13 +189,13 @@ function StorageInfo() {
   if (!estimate) return <p className="text-sm text-muted">Không đọc được dung lượng lưu trữ.</p>
   const percent = estimate.quota ? (estimate.usage / estimate.quota) * 100 : 0
   return (
-    <div className="rounded-xl border border-line bg-surface-2/60 p-4">
+    <div className="rounded-lg border border-line bg-surface-2/60 p-4">
       <div className="flex items-center gap-2 text-sm font-medium">
         <IconDatabase size={16} className="text-brand-6" />
         Đã dùng {formatBytes(estimate.usage)}
         <span className="ml-auto text-xs font-normal text-muted">/ {formatBytes(estimate.quota)}</span>
       </div>
-      <Progress value={Math.max(percent, 1)} size="sm" radius="xl" className="mt-3" />
+      <Progress value={Math.max(percent, 1)} size="sm" className="mt-3" />
       <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
         <IconShieldCheck size={14} className={estimate.persisted ? 'text-emerald-500' : undefined} />
         {estimate.persisted ? 'Lưu trữ bền vững: trình duyệt sẽ không tự xoá.' : 'Trình duyệt có thể xoá dữ liệu khi thiếu dung lượng.'}

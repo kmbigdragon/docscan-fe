@@ -4,8 +4,6 @@ import {
   IconArrowsSort,
   IconCamera,
   IconCheck,
-  IconCircleCheckFilled,
-  IconCpu,
   IconPhoto,
   IconPhotoUp,
   IconSearch,
@@ -82,7 +80,6 @@ export function LibraryPage() {
                   onChange={(event) => setQuery(event.currentTarget.value)}
                   placeholder="Tìm tài liệu"
                   aria-label="Tìm tài liệu"
-                  radius="xl"
                   leftSection={<IconSearch size={16} />}
                   rightSection={
                     query && (
@@ -95,7 +92,7 @@ export function LibraryPage() {
                 />
                 <Menu width={180}>
                   <Menu.Target>
-                    <Button variant="default" radius="xl" leftSection={<IconArrowsSort size={16} />} className="shrink-0">
+                    <Button variant="default" leftSection={<IconArrowsSort size={16} />} className="shrink-0">
                       <span className="hidden sm:inline">{SORTS.find((s) => s.value === sort)?.label}</span>
                       <span className="sm:hidden">Sắp xếp</span>
                     </Button>
@@ -124,7 +121,7 @@ export function LibraryPage() {
             ) : visible.length ? (
               <DocumentGrid documents={visible} />
             ) : (
-              <p className="rounded-2xl border border-dashed border-line py-16 text-center text-sm text-muted">
+              <p className="rounded-xl border border-dashed border-line py-16 text-center text-sm text-muted">
                 Không có tài liệu nào khớp với “{query.trim()}”.
               </p>
             )}
@@ -141,29 +138,16 @@ export function LibraryPage() {
 function Hero({ compact }: { compact: boolean }) {
   return (
     <section className={`grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] ${compact ? 'py-8 sm:py-12' : 'py-10 sm:py-16'}`}>
-      <div className="animate-rise">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-2/70 bg-brand-0 px-3 py-1 text-xs font-semibold text-brand-7 dark:border-brand-8/60 dark:bg-brand-9/30 dark:text-brand-2">
-          <IconCpu size={14} />
-          C++ · OpenCV · WebAssembly
-        </span>
-        <h1 className="mt-5 text-[2rem] leading-[1.15] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
-          Quét tài liệu{' '}
-          <span className="bg-linear-to-r from-brand-5 via-brand-6 to-violet-500 bg-clip-text text-transparent">
-            sắc nét
-          </span>{' '}
-          ngay trên trình duyệt
+      <div>
+        <h1 className="text-[2rem] leading-[1.15] font-semibold tracking-tight text-balance sm:text-[2.75rem] sm:leading-[1.1]">
+          Quét tài liệu ngay trên trình duyệt
         </h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">
-          Tự nhận diện viền, nắn phẳng phối cảnh và làm rõ chữ trong tích tắc. Ảnh của bạn không bao giờ rời khỏi
-          thiết bị.
+          Tự nhận diện viền, nắn phẳng phối cảnh và làm rõ chữ. Ảnh được xử lý trên thiết bị của bạn, không tải lên
+          đâu cả.
         </p>
         <div className="mt-7 hidden flex-wrap gap-3 sm:flex">
-          <Button
-            size="lg"
-            leftSection={<IconCamera size={20} />}
-            onClick={() => openCamera({ kind: 'new' })}
-            className="shadow-lg shadow-brand-6/25"
-          >
+          <Button size="lg" leftSection={<IconCamera size={20} />} onClick={() => openCamera({ kind: 'new' })}>
             Chụp tài liệu
           </Button>
           <FileButton multiple accept="image/*" onChange={importNew}>
@@ -174,14 +158,7 @@ function Hero({ compact }: { compact: boolean }) {
             )}
           </FileButton>
         </div>
-        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-          {['Tự bắt viền', 'Nắn phối cảnh', '4 bộ lọc scan', 'Xuất PDF'].map((feature) => (
-            <li key={feature} className="flex items-center gap-1.5">
-              <IconCircleCheckFilled size={16} className="text-emerald-500" />
-              {feature}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-6 text-sm text-muted">Tự bắt viền · Nắn phối cảnh · 4 bộ lọc scan · Xuất PDF</p>
         <p className="mt-5 hidden text-xs text-muted sm:block">
           Mẹo: kéo thả hoặc dán (<kbd className="rounded border border-line bg-surface px-1 font-sans">Ctrl</kbd>+
           <kbd className="rounded border border-line bg-surface px-1 font-sans">V</kbd>) ảnh vào bất kỳ đâu trên trang.
@@ -195,8 +172,8 @@ function Hero({ compact }: { compact: boolean }) {
 function DocumentGrid({ documents }: { documents: DocumentSummary[] }) {
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5">
-      {documents.map((doc, index) => (
-        <DocumentCard key={doc.id} doc={doc} index={index} />
+      {documents.map((doc) => (
+        <DocumentCard key={doc.id} doc={doc} />
       ))}
     </div>
   )
@@ -207,7 +184,7 @@ function GridSkeleton() {
     <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5">
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} className="animate-pulse">
-          <div className="aspect-3/4 rounded-xl bg-surface-2" />
+          <div className="aspect-3/4 rounded-lg bg-surface-2" />
           <div className="mt-3 h-3.5 w-3/4 rounded bg-surface-2" />
           <div className="mt-2 h-3 w-1/2 rounded bg-surface-2" />
         </div>
@@ -218,7 +195,7 @@ function GridSkeleton() {
 
 function EmptyLibrary() {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
+    <div className="relative overflow-hidden rounded-xl border border-dashed border-line bg-surface px-6 py-14 text-center">
       <div className="relative mx-auto h-24 w-20">
         <div className="absolute inset-0 -rotate-12 rounded-lg border border-line bg-surface-2" />
         <div className="absolute inset-0 rotate-6 rounded-lg border border-line bg-surface shadow-sm" />
@@ -251,13 +228,13 @@ function EmptyLibrary() {
 function MobileScanBar() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden">
-      <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-line bg-surface/90 p-1.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+      <div className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-line bg-surface p-1.5 shadow-lg">
         <FileButton multiple accept="image/*" onChange={importNew}>
           {(props) => (
             <button
               type="button"
               aria-label="Chọn ảnh"
-              className="grid size-12 place-items-center rounded-full text-ink transition active:scale-95 active:bg-surface-2"
+              className="grid size-12 place-items-center rounded-lg text-ink transition active:bg-surface-2"
               {...props}
             >
               <IconPhotoUp size={22} />
@@ -267,7 +244,7 @@ function MobileScanBar() {
         <button
           type="button"
           onClick={() => openCamera({ kind: 'new' })}
-          className="flex h-12 items-center gap-2 rounded-full bg-brand-6 px-7 font-semibold text-white shadow-lg shadow-brand-6/35 transition active:scale-95"
+          className="flex h-12 items-center gap-2 rounded-lg bg-brand-6 px-7 font-semibold text-white transition active:bg-brand-7"
         >
           <IconCamera size={20} />
           Quét

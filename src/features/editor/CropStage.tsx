@@ -120,8 +120,8 @@ export function CropStage({ draft, onChange }: { draft: Draft; onChange: (corner
             />
             <polygon
               points={outline}
-              fill={valid ? 'rgba(97,105,250,0.12)' : 'rgba(239,68,68,0.14)'}
-              stroke={valid ? '#7880fd' : '#f87171'}
+              fill={valid ? 'rgba(31,153,140,0.12)' : 'rgba(239,68,68,0.14)'}
+              stroke={valid ? '#3aab9e' : '#f87171'}
               strokeWidth={2}
               strokeLinejoin="round"
               pointerEvents="none"
@@ -145,8 +145,8 @@ export function CropStage({ draft, onChange }: { draft: Draft; onChange: (corner
                     width={30}
                     height={8}
                     rx={4}
-                    fill={dragging ? '#7880fd' : '#fff'}
-                    stroke={valid ? '#5359f5' : '#ef4444'}
+                    fill={dragging ? '#3aab9e' : '#fff'}
+                    stroke={valid ? '#0f7f76' : '#ef4444'}
                     strokeWidth={2}
                   />
                 </g>
@@ -167,11 +167,11 @@ export function CropStage({ draft, onChange }: { draft: Draft; onChange: (corner
                   className="group cursor-grab outline-none active:cursor-grabbing"
                 >
                   <circle r={26} fill="transparent" />
-                  <circle r={18} fill="rgba(120,128,253,0.25)" className="opacity-0 transition group-focus-visible:opacity-100" />
+                  <circle r={18} fill="rgba(58,171,158,0.25)" className="opacity-0 transition group-focus-visible:opacity-100" />
                   <circle
                     r={dragging ? 6 : 11}
                     fill={dragging ? 'transparent' : '#fff'}
-                    stroke={valid ? '#5359f5' : '#ef4444'}
+                    stroke={valid ? '#0f7f76' : '#ef4444'}
                     strokeWidth={3}
                     className="transition-[r] duration-150"
                   />
@@ -234,7 +234,7 @@ function Loupe({ imageRef, corners, point, sourceWidth, sourceHeight, scale, sid
     corners.forEach(({ x, y }, i) => (i ? context.lineTo(x * sourceWidth, y * sourceHeight) : context.moveTo(x * sourceWidth, y * sourceHeight)))
     context.closePath()
     context.lineWidth = (2 * dpr) / zoom
-    context.strokeStyle = '#7880fd'
+    context.strokeStyle = '#3aab9e'
     context.stroke()
 
     context.setTransform(1, 0, 0, 1, 0, 0)

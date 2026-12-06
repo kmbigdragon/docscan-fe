@@ -1,7 +1,6 @@
-import '@fontsource/be-vietnam-pro/400.css'
-import '@fontsource/be-vietnam-pro/500.css'
-import '@fontsource/be-vietnam-pro/600.css'
-import '@fontsource/be-vietnam-pro/700.css'
+// Google Sans, variable weight 400-700 (OFL). Browsers only download the subsets a page uses
+// (Latin + Vietnamese here).
+import '@fontsource-variable/google-sans'
 import './index.css'
 
 import { MantineProvider } from '@mantine/core'

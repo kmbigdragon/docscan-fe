@@ -29,7 +29,7 @@ export function PageTile({ page, number, busy, actions }: { page: PageRecord; nu
         onClick={actions.open}
         className={`bg-dots relative aspect-3/4 cursor-grab touch-manipulation overflow-hidden rounded-xl border bg-surface-2/60 transition duration-200 select-none active:cursor-grabbing ${
           isDragging
-            ? 'scale-[1.04] border-brand-5 shadow-2xl ring-4 ring-brand-5/20'
+            ? 'scale-[1.02] border-brand-5 shadow-lg'
             : 'border-line shadow-sm hover:-translate-y-0.5 hover:shadow-lg'
         }`}
       >

@@ -31,7 +31,7 @@ export function DraftStrip({ drafts, activeId, onAddCamera, onAddFiles }: DraftS
                 aria-current={active}
                 onClick={() => setActiveDraft(draft.id)}
                 className={`relative block h-16 w-12 overflow-hidden rounded-lg border-2 transition ${
-                  active ? 'border-brand-4 shadow-[0_0_0_3px_rgba(120,128,253,0.25)]' : 'border-white/10 opacity-60 hover:opacity-100'
+                  active ? 'border-brand-4' : 'border-white/10 opacity-60 hover:opacity-100'
                 }`}
               >
                 <img src={draft.thumbUrl} alt="" draggable={false} className="size-full object-cover" />

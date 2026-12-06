@@ -12,9 +12,9 @@ export function BusyOverlay() {
       role="alertdialog"
       aria-busy="true"
       aria-label={busy.label}
-      className="fixed inset-0 z-[400] grid animate-fade-in place-items-center bg-black/55 p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-[400] grid animate-fade-in place-items-center bg-black/55 p-6"
     >
-      <div className="w-full max-w-xs animate-rise rounded-2xl border border-line bg-surface p-6 text-center shadow-2xl">
+      <div className="w-full max-w-xs rounded-xl border border-line bg-surface p-6 text-center shadow-xl">
         <Loader type="dots" size="md" className="mx-auto" />
         <p className="mt-4 font-semibold text-ink">{busy.label}</p>
         <p className="mt-1 text-xs text-muted">Xử lý trên thiết bị, không tải ảnh lên máy chủ</p>

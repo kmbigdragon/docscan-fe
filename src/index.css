@@ -11,12 +11,11 @@
 @custom-variant dark (&:where([data-mantine-color-scheme='dark'], [data-mantine-color-scheme='dark'] *));
 
 @theme {
-  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Google Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
   --animate-fade-in: fade-in 0.25s ease-out both;
   --animate-rise: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-flash: flash 0.45s ease-out both;
-  --animate-scan-line: scan-line 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 
   @keyframes fade-in {
     from {
@@ -35,15 +34,6 @@
     }
     to {
       opacity: 0;
-    }
-  }
-  @keyframes scan-line {
-    0%,
-    100% {
-      top: 4%;
-    }
-    50% {
-      top: 94%;
     }
   }
 }

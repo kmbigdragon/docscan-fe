@@ -2,15 +2,15 @@
 
 Ứng dụng web quét tài liệu kiểu CamScanner, **chạy hoàn toàn trên trình duyệt** (không có backend),
 dùng thư viện [`docscan`](../docscan) v1.0.2 (C++/OpenCV → WebAssembly) để nhận diện viền, nắn phối cảnh và lọc ảnh,
-cùng gói `docscan-ml` (mô hình AI nhỏ chạy bằng ncnn → WebAssembly) để nhận diện trang trong ảnh khó.
+cùng gói `docscan-ml` (mô hình phân đoạn trang nhỏ chạy bằng ncnn → WebAssembly) để nhận diện trang trong ảnh khó.
 
-React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4
+React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4 · font Google Sans (tự host, OFL) · màu chủ đạo teal
 
 ## Tính năng
 
 - **Chụp bằng camera** với khung viền nhận diện theo thời gian thực, **tự động chụp** khi tài liệu được giữ yên,
   đèn flash (nếu thiết bị hỗ trợ), đổi camera, chụp liên tiếp nhiều trang.
-- **Nhận diện thông minh (AI)**: với ảnh khó (bàn bừa bộn, giấy trắng trên nền sáng, mép giấy bị che), mô hình
+- **Nhận diện nâng cao**: với ảnh khó (bàn bừa bộn, giấy trắng trên nền sáng, mép giấy bị che), mô hình
   phân đoạn trang của `docscan-ml` giúp tìm đúng viền. Nó chỉ chạy khi cách nhận diện thường không chắc chắn
   (khoảng 1/4 số ảnh), tải thêm khoảng 0,5 MB một lần, và tắt được trong Cài đặt. Khung có độ tin cậy thấp
   được đánh dấu để người dùng kiểm tra lại.
@@ -63,7 +63,7 @@ thì màn hình camera sẽ báo lỗi và đề xuất **"Chụp bằng ứng d
 ```
 src/
 ├── scanner/            docscan + docscan-ml chạy trong Web Worker
-│   ├── scanner.worker.ts   giải mã ảnh, detect (+ mô hình AI)/warp/enhance, mã hoá JPEG (OffscreenCanvas)
+│   ├── scanner.worker.ts   giải mã ảnh, detect (+ docscan-ml)/warp/enhance, mã hoá JPEG (OffscreenCanvas)
 │   ├── protocol.ts         kiểu dữ liệu của các lệnh worker
 │   └── client.ts           RPC dạng Promise phía giao diện + trạng thái tải WASM và mô hình
 ├── storage/            IndexedDB (idb): tài liệu, trang, thông báo thay đổi giữa các tab
@@ -83,9 +83,9 @@ nên cùng một khung dùng được cho ảnh xem trước (~1600 px) và bả
 `warp` → `enhance` → xoay → JPEG. Camera gửi khung hình ~480 px cho `detect` mỗi ~90 ms; khung viền được nội suy
 mượt ở 60 fps.
 
-**Mô hình AI (docscan-ml).** Worker tải `docscan-ml` bằng `import()` động: Vite tách nó thành chunk riêng (~6 KB JS
-và `docscan-ml.wasm` ~1,1 MB, ~0,5 MB khi nén), nên lần mở app đầu tiên vẫn nhanh như trước. Sau khi lõi `docscan`
-sẵn sàng, mô hình được tải nền nếu "Nhận diện thông minh" đang bật. `detect` chạy bộ nhận diện cổ điển trước, và chỉ
+**Mô hình nhận diện trang (docscan-ml).** Worker tải `docscan-ml` bằng `import()` động: Vite tách nó thành chunk
+riêng (~6 KB JS và `docscan-ml.wasm` ~1,1 MB, ~0,5 MB khi nén), nên lần mở app đầu tiên vẫn nhanh như trước. Sau khi
+lõi `docscan` sẵn sàng, mô hình được tải nền nếu "Nhận diện nâng cao" đang bật. `detect` chạy bộ nhận diện cổ điển trước, và chỉ
 chạy mô hình khi độ tin cậy dưới 0.7 (cascade của docscan). Khi nhập ảnh, worker chờ mô hình tải xong. Với camera,
 worker chỉ dùng mô hình khi nó đã sẵn sàng, không chờ, để khung viền hiện ngay. Nếu không tải được mô hình (mất
 mạng…), ảnh vẫn được nhận diện theo cách thường, và ảnh nhập sau sẽ thử tải lại.
@@ -95,7 +95,7 @@ mạng…), ảnh vẫn được nhận diện theo cách thường, và ảnh n
 | Nơi lưu | Nội dung |
 | --- | --- |
 | IndexedDB `docscan-app` | Tài liệu, trang: ảnh nguồn (để sửa lại khung/bộ lọc sau), ảnh đã quét, thumbnail, thông số quét |
-| localStorage `docscan-app:settings` | Cài đặt (bộ lọc/tỉ lệ mặc định, tự động chụp, nhận diện thông minh, chất lượng, khổ PDF) |
+| localStorage `docscan-app:settings` | Cài đặt (bộ lọc/tỉ lệ mặc định, tự động chụp, nhận diện nâng cao, chất lượng, khổ PDF) |
 | localStorage `docscan-app:sort` | Kiểu sắp xếp thư viện |
 | localStorage `mantine-color-scheme-value` | Giao diện sáng/tối |
 

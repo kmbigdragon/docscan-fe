@@ -11,8 +11,8 @@ export function DraftBanner() {
   if (!count || busy) return null
 
   return (
-    <div className="mt-6 flex animate-rise flex-wrap items-center gap-3 rounded-2xl border border-brand-2 bg-brand-0 p-3 pr-4 sm:flex-nowrap dark:border-brand-8/50 dark:bg-brand-9/20">
-      <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-6 text-white shadow-md shadow-brand-6/30">
+    <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-brand-2 bg-brand-0 p-3 pr-4 sm:flex-nowrap dark:border-brand-8/50 dark:bg-brand-9/20">
+      <div className="grid size-11 shrink-0 place-items-center rounded-md bg-brand-6 text-white">
         <IconPhotoEdit size={22} />
       </div>
       <div className="mr-auto min-w-0">

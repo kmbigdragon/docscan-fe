@@ -326,7 +326,7 @@ export function CameraPage({ returnToEditor }: { returnToEditor: boolean }) {
             ref={outlineRef}
             strokeWidth={3}
             strokeLinejoin="round"
-            className="fill-brand-4/15 stroke-brand-4 opacity-0 drop-shadow-[0_0_10px_rgba(120,128,253,0.9)] transition-colors data-[still=true]:fill-emerald-400/10 data-[still=true]:stroke-emerald-400 data-[still=true]:drop-shadow-[0_0_12px_rgba(52,211,153,0.9)]"
+            className="fill-brand-4/15 stroke-brand-4 opacity-0 transition-colors data-[still=true]:fill-emerald-400/10 data-[still=true]:stroke-emerald-400"
           />
         </svg>
       </div>

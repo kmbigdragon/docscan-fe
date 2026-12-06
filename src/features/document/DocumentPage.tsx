@@ -177,7 +177,7 @@ export function DocumentPage({ id }: { id: string }) {
             <Button
               leftSection={<IconFileTypePdf size={18} />}
               onClick={() => attempt('Không xuất được PDF', () => exportPdf(id))}
-              className="shadow-md shadow-brand-6/20 max-sm:flex-1"
+              className="max-sm:flex-1"
             >
               Xuất PDF
             </Button>

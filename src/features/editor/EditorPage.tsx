@@ -128,7 +128,7 @@ export function EditorPage() {
           type="button"
           onClick={() => void save()}
           disabled={!allValid || !!busy}
-          className="flex h-10 items-center gap-2 rounded-full bg-brand-6 px-5 text-sm font-semibold shadow-[0_6px_20px_-6px_rgba(83,89,245,0.8)] transition hover:bg-brand-5 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-10 items-center gap-2 rounded-md bg-brand-6 px-5 text-sm font-semibold transition hover:bg-brand-5 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <IconCheck size={18} stroke={2.5} />
           Lưu{drafts.length > 1 ? ` (${drafts.length})` : ''}
