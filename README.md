@@ -1,7 +1,7 @@
 # DocScan · ứng dụng quét tài liệu
 
 Ứng dụng web quét tài liệu kiểu CamScanner, **chạy hoàn toàn trên trình duyệt** (không có backend),
-dùng thư viện [`docscan`](../docscan) v1.0.2 (C++/OpenCV → WebAssembly) để nhận diện viền, nắn phối cảnh và lọc ảnh,
+dùng thư viện [`docscan`](../docscan) v1.0.3 (C++/OpenCV → WebAssembly) để nhận diện viền, nắn phối cảnh và lọc ảnh,
 cùng gói `docscan-ml` (mô hình phân đoạn trang nhỏ chạy bằng ncnn → WebAssembly) để nhận diện trang trong ảnh khó.
 
 React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4 · font Google Sans (tự host, OFL) · màu chủ đạo teal
@@ -28,7 +28,7 @@ React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4 · font Google S
 ## Chạy
 
 Cần Node ≥ 22 và pnpm. `docscan` và `docscan-ml` được cài từ tarball của bản phát hành
-[v1.0.2 trên GitHub](https://github.com/kmbigdragon/bigdragon-docscan/releases/tag/v1.0.2), nên không cần build
+[v1.0.3 trên GitHub](https://github.com/kmbigdragon/bigdragon-docscan/releases/tag/v1.0.3), nên không cần build
 thư viện:
 
 ```bash
