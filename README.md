@@ -89,6 +89,7 @@ mượt ở 60 fps.
 thông số quét (`RenderParams.outline`) và dùng lại khi xem trước, lưu, sửa về sau, không dò lại. Người dùng kéo góc thì mép cũ bị bỏ,
 `traceOutline` chạy lại với góc cố định, và các cạnh có hai góc không đổi được giữ nguyên. Trang đã lưu từ phiên bản trước không có
 `dewarp` nên vẫn được cắt phẳng như cũ. Camera trực tiếp vẫn vẽ tứ giác thẳng để giữ tốc độ.
+Nếp gập ở góc giấy có thể bị hiểu nhầm là mép cong; khi đó chọn Tắt ở mục "Nắn trang cong".
 
 **Mô hình nhận diện trang (docscan-ml).** Worker tải `docscan-ml` bằng `import()` động: Vite tách nó thành chunk
 riêng (~6 KB JS và `docscan-ml.wasm` ~1,1 MB, ~0,5 MB khi nén), nên lần mở app đầu tiên vẫn nhanh như trước. Sau khi
