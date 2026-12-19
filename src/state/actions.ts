@@ -55,7 +55,7 @@ function prepareSession(target: SessionTarget) {
 /** Normalizes a photo in the worker, detects the document and adds it to the session. */
 export async function ingestPhoto(file: Blob): Promise<Draft> {
   const id = createId()
-  const { maxSourceSide, defaultAspect, defaultFilter } = getSettings()
+  const { maxSourceSide, defaultAspect, defaultDewarp, defaultFilter } = getSettings()
   const result = await scanner.ingest({ key: id, file, maxSide: maxSourceSide })
   const draft: Draft = {
     id,
@@ -65,7 +65,14 @@ export async function ingestPhoto(file: Blob): Promise<Draft> {
     width: result.width,
     height: result.height,
     detection: result.detection,
-    params: { corners: result.detection.corners, aspect: defaultAspect, filter: defaultFilter, rotation: 0 },
+    params: {
+      corners: result.detection.corners,
+      outline: result.detection.outline,
+      dewarp: defaultDewarp,
+      aspect: defaultAspect,
+      filter: defaultFilter,
+      rotation: 0,
+    },
   }
   addDraft(draft)
   return draft

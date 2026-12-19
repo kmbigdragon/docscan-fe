@@ -1,7 +1,7 @@
 # DocScan · ứng dụng quét tài liệu
 
 Ứng dụng web quét tài liệu kiểu CamScanner, **chạy hoàn toàn trên trình duyệt** (không có backend),
-dùng thư viện [`docscan`](../docscan) v1.0.3 (C++/OpenCV → WebAssembly) để nhận diện viền, nắn phối cảnh và lọc ảnh,
+dùng thư viện [`docscan`](../docscan) v1.1.0 (C++/OpenCV → WebAssembly) để nhận diện viền, nắn phối cảnh và lọc ảnh,
 cùng gói `docscan-ml` (mô hình phân đoạn trang nhỏ chạy bằng ncnn → WebAssembly) để nhận diện trang trong ảnh khó.
 
 React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4 · font Google Sans (tự host, OFL) · màu chủ đạo teal
@@ -18,6 +18,8 @@ React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4 · font Google S
   áp dụng hướng EXIF.
 - **Chỉnh khung**: kéo 4 góc hoặc 4 cạnh, kính lúp phóng to khi kéo góc, phím mũi tên để chỉnh tinh,
   tự sắp lại góc khi kéo chéo nhau, nút "Tự động nhận diện" / "Lấy toàn ảnh".
+- **Nắn trang cong**: với sách có gáy hoặc giấy bị uốn, khung viền cong theo mép giấy và trang được trải phẳng.
+  Ba mức: Tự động (chỉ khi mép cong rõ), Luôn nắn, Tắt. Kéo một góc thì chỉ các cạnh kề góc đó được dò lại.
 - **Tỉ lệ trang**: tự động, A4, Letter, thẻ ID (CCCD, thẻ ngân hàng).
 - **Bộ lọc**: Màu nét (magic), Gốc, Xám, Đen trắng (có ảnh xem trước từng bộ lọc), xoay trang, áp dụng cho tất cả.
 - **Thư viện tài liệu**: tìm kiếm (không phân biệt dấu), sắp xếp, đổi tên, xoá; nhiều trang mỗi tài liệu,
@@ -28,7 +30,7 @@ React 19 · Vite 8 · TypeScript · Mantine 9 · Tailwind CSS 4 · font Google S
 ## Chạy
 
 Cần Node ≥ 22 và pnpm. `docscan` và `docscan-ml` được cài từ tarball của bản phát hành
-[v1.0.3 trên GitHub](https://github.com/kmbigdragon/bigdragon-docscan/releases/tag/v1.0.3), nên không cần build
+[v1.1.0 trên GitHub](https://github.com/kmbigdragon/bigdragon-docscan/releases/tag/v1.1.0), nên không cần build
 thư viện:
 
 ```bash
@@ -80,8 +82,13 @@ src/
 **Luồng xử lý.** Giao diện chỉ trao đổi `Blob` với worker. Khi nhập ảnh, worker giải mã (áp dụng EXIF), thu nhỏ về
 "Độ phân giải ảnh gốc tối đa", mã hoá lại thành JPEG nguồn và chạy `detect`. Góc được lưu **chuẩn hoá về [0, 1]**,
 nên cùng một khung dùng được cho ảnh xem trước (~1600 px) và bản lưu (độ phân giải gốc). Khi lưu, worker chạy
-`warp` → `enhance` → xoay → JPEG. Camera gửi khung hình ~480 px cho `detect` mỗi ~90 ms; khung viền được nội suy
+`warp` (hoặc `dewarp`) → `enhance` → xoay → JPEG. Camera gửi khung hình ~480 px cho `detect` mỗi ~90 ms; khung viền được nội suy
 mượt ở 60 fps.
+
+**Trang cong.** Sau `detect`, worker gọi `traceOutline` để lần theo mép giấy. Nếu mép cong, góc và bốn mép đó được lưu cùng
+thông số quét (`RenderParams.outline`) và dùng lại khi xem trước, lưu, sửa về sau, không dò lại. Người dùng kéo góc thì mép cũ bị bỏ,
+`traceOutline` chạy lại với góc cố định, và các cạnh có hai góc không đổi được giữ nguyên. Trang đã lưu từ phiên bản trước không có
+`dewarp` nên vẫn được cắt phẳng như cũ. Camera trực tiếp vẫn vẽ tứ giác thẳng để giữ tốc độ.
 
 **Mô hình nhận diện trang (docscan-ml).** Worker tải `docscan-ml` bằng `import()` động: Vite tách nó thành chunk
 riêng (~6 KB JS và `docscan-ml.wasm` ~1,1 MB, ~0,5 MB khi nén), nên lần mở app đầu tiên vẫn nhanh như trước. Sau khi
@@ -95,7 +102,7 @@ mạng…), ảnh vẫn được nhận diện theo cách thường, và ảnh n
 | Nơi lưu | Nội dung |
 | --- | --- |
 | IndexedDB `docscan-app` | Tài liệu, trang: ảnh nguồn (để sửa lại khung/bộ lọc sau), ảnh đã quét, thumbnail, thông số quét |
-| localStorage `docscan-app:settings` | Cài đặt (bộ lọc/tỉ lệ mặc định, tự động chụp, nhận diện nâng cao, chất lượng, khổ PDF) |
+| localStorage `docscan-app:settings` | Cài đặt (bộ lọc/tỉ lệ mặc định, nắn trang cong, tự động chụp, nhận diện nâng cao, chất lượng, khổ PDF) |
 | localStorage `docscan-app:sort` | Kiểu sắp xếp thư viện |
 | localStorage `mantine-color-scheme-value` | Giao diện sáng/tối |
 

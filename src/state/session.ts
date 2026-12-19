@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Detection, RenderParams } from '../types'
+import type { Detection, NormQuad, PageOutline, RenderParams } from '../types'
 
 /** A photo waiting to be saved as a page: captured, imported, or an existing page being edited. */
 export interface Draft {
@@ -13,6 +13,8 @@ export interface Draft {
   /** Automatic detection result; null for a stored page until detection is requested again. */
   detection: Detection | null
   params: RenderParams
+  /** The border before the corners were edited: sides between corners that did not move stay valid. */
+  previousBorder?: { corners: NormQuad; outline: PageOutline }
 }
 
 export type SessionTarget =
@@ -58,11 +60,14 @@ export function addDraft(draft: Draft) {
 }
 
 export function updateDraft(id: string, patch: Partial<Omit<Draft, 'params'>> & { params?: Partial<RenderParams> }) {
-  useSession.setState(({ drafts }) => ({
-    drafts: drafts.map((draft) =>
-      draft.id === id ? { ...draft, ...patch, params: { ...draft.params, ...patch.params } } : draft,
-    ),
-  }))
+  // A traced border belongs to its corners: new corners without one set the old border aside.
+  const params = patch.params?.corners ? { outline: undefined, ...patch.params } : patch.params
+  const update = (draft: Draft): Draft => {
+    const { corners, outline } = draft.params
+    const previousBorder = params?.corners && outline ? { corners, outline } : draft.previousBorder
+    return { ...draft, ...patch, previousBorder, params: { ...draft.params, ...params } }
+  }
+  useSession.setState(({ drafts }) => ({ drafts: drafts.map((draft) => (draft.id === id ? update(draft) : draft)) }))
 }
 
 export function removeDrafts(ids: string[]) {

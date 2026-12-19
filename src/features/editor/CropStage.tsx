@@ -2,12 +2,24 @@ import { useElementSize } from '@mantine/hooks'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { clampPoint, isValidQuad, orderQuad } from '../../lib/geometry'
 import type { Draft } from '../../state/session'
-import type { NormQuad, Point } from '../../types'
+import { isFlattened, type NormQuad, type Point } from '../../types'
+import { useOutline } from './usePreview'
 
 const PAD = 28 // room around the photo so handles on its border stay reachable
 const LOUPE_SIZE = 116
 const LOUPE_ZOOM = 2.5
 const CORNER_NAMES = ['trên trái', 'trên phải', 'dưới phải', 'dưới trái']
+
+/** The point of a traced side closest to halfway along its chord: where its handle sits. */
+function middleOf(side: readonly Point[]): Point {
+  const a = side[0]
+  const b = side[side.length - 1]
+  const target = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+  const along = (p: Point) => Math.abs((p.x - target.x) * (b.x - a.x) + (p.y - target.y) * (b.y - a.y))
+  const index = side.reduce((best, p, i) => (along(p) < along(side[best]) ? i : best), 0)
+  if (side.length > 2) return side[index]
+  return target
+}
 
 interface DragState {
   kind: 'corner' | 'edge'
@@ -25,6 +37,8 @@ export function CropStage({ draft, onChange }: { draft: Draft; onChange: (corner
   const imageRef = useRef<HTMLImageElement>(null)
   const [drag, setDrag] = useState<DragState | null>(null)
 
+  useOutline(draft)
+
   const corners = drag?.corners ?? draft.params.corners
   const valid = isValidQuad(corners)
 
@@ -36,7 +50,9 @@ export function CropStage({ draft, onChange }: { draft: Draft; onChange: (corner
   const top = (stageHeight - height) / 2
   const toScreen = (p: Point) => ({ x: left + p.x * width, y: top + p.y * height })
   const points = corners.map(toScreen)
-  const outline = points.map((p) => `${p.x},${p.y}`).join(' ')
+  // The border bends with the page; straight while dragging, until it has been traced again.
+  const sides = !drag && draft.params.outline && isFlattened(draft.params) ? draft.params.outline.sides : null
+  const outline = (sides ? sides.flat().map(toScreen) : points).map((p) => `${p.x},${p.y}`).join(' ')
 
   const begin = (kind: DragState['kind'], index: number) => (event: PointerEvent<SVGGElement>) => {
     if (event.button !== 0) return
@@ -131,10 +147,11 @@ export function CropStage({ draft, onChange }: { draft: Draft; onChange: (corner
               const b = points[(i + 1) % 4]
               const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
               const dragging = drag?.kind === 'edge' && drag.index === i
+              const middle = sides ? toScreen(middleOf(sides[i])) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
               return (
                 <g
                   key={`edge-${i}`}
-                  transform={`translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${angle})`}
+                  transform={`translate(${middle.x} ${middle.y}) rotate(${angle})`}
                   onPointerDown={begin('edge', i)}
                   className="cursor-move"
                 >

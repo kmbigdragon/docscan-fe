@@ -7,7 +7,7 @@ import { useScannerStatus, type ModelStatus } from '../scanner/client'
 import { clearAll } from '../storage/db'
 import { useSettings } from '../state/settings'
 import { closeSettings, useSettingsDrawer } from '../state/ui'
-import { ASPECTS, FILTERS, type AspectKey, type EnhanceMode, type PdfPageSize } from '../types'
+import { ASPECTS, DEWARP_MODES, FILTERS, type AspectKey, type DewarpMode, type EnhanceMode, type PdfPageSize } from '../types'
 import { confirmDanger } from './dialogs'
 
 export function SettingsDrawer() {
@@ -41,6 +41,14 @@ export function SettingsDrawer() {
             data={ASPECTS}
             value={settings.defaultAspect}
             onChange={(value) => settings.update({ defaultAspect: value as AspectKey })}
+          />
+        </Field>
+        <Field label="Nắn trang cong" description="Làm phẳng trang sách có gáy, giấy cong. Tự động: chỉ khi mép giấy cong rõ.">
+          <SegmentedControl
+            fullWidth
+            data={DEWARP_MODES}
+            value={settings.defaultDewarp}
+            onChange={(value) => settings.update({ defaultDewarp: value as DewarpMode })}
           />
         </Field>
         <Switch

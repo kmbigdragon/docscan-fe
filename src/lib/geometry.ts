@@ -1,4 +1,4 @@
-import type { NormQuad, Point } from '../types'
+import type { NormQuad, PageOutline, Point } from '../types'
 
 export const FULL_FRAME: NormQuad = [
   { x: 0, y: 0 },
@@ -49,6 +49,24 @@ export function orderQuad(points: readonly Point[]): NormQuad {
 
 export const lerpQuad = (from: NormQuad, to: NormQuad, t: number): NormQuad =>
   from.map((p, i) => ({ x: p.x + (to[i].x - p.x) * t, y: p.y + (to[i].y - p.y) * t })) as NormQuad
+
+/**
+ * The border traced for `corners`, with the sides of an earlier border kept where neither end
+ * moved: correcting one corner must not change the opposite sides.
+ */
+export function keepUnmovedSides(
+  traced: PageOutline,
+  corners: NormQuad,
+  previous: { corners: NormQuad; outline: PageOutline } | undefined,
+): PageOutline {
+  if (!previous) return traced
+  const unmoved = corners.map((p, i) => p.x === previous.corners[i].x && p.y === previous.corners[i].y)
+  const kept = corners.map((_, i) => unmoved[i] && unmoved[(i + 1) % 4])
+  return {
+    sides: traced.sides.map((side, i) => (kept[i] ? previous.outline.sides[i] : side)) as PageOutline['sides'],
+    curved: traced.curved || (kept.includes(true) && previous.outline.curved),
+  }
+}
 
 /** Largest distance any corner moved, in normalized units. */
 export const maxCornerShift = (a: NormQuad, b: NormQuad) =>

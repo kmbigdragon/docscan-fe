@@ -1,4 +1,4 @@
-import type { AspectKey, Detection, EnhanceMode, NormQuad, RenderParams, Rotation } from '../types'
+import type { Detection, EnhanceMode, NormQuad, PageOutline, RenderParams } from '../types'
 
 export interface IngestResult {
   /** The photo re-encoded as JPEG: EXIF orientation applied, longest side capped. */
@@ -31,9 +31,8 @@ export interface RenderRequest {
 export interface VariantsRequest {
   key: string
   source: Blob
-  corners: NormQuad
-  aspect: AspectKey
-  rotation: Rotation
+  /** The filter is ignored: every filter is rendered. */
+  params: RenderParams
   /** Longest side of each variant. */
   side: number
 }
@@ -63,6 +62,8 @@ export interface ScannerApi {
   detect: { req: { key: string; source: Blob } & WithModel; res: Detection }
   /** Live camera: uses the model only once it is loaded, never waits for it. */
   detectFrame: { req: { frame: ImageData } & WithModel; res: Detection }
+  /** Follows the page border between corners the user placed. */
+  trace: { req: { key: string; source: Blob; corners: NormQuad }; res: PageOutline | null }
   render: { req: RenderRequest; res: RenderResult }
   variants: { req: VariantsRequest; res: Record<EnhanceMode, Blob> }
   release: { req: { key: string }; res: null }

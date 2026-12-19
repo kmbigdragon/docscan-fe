@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { isValidQuad } from '../../lib/geometry'
+import { isValidQuad, keepUnmovedSides } from '../../lib/geometry'
 import { scanner } from '../../scanner/client'
-import type { Draft } from '../../state/session'
+import { updateDraft, useSession, type Draft } from '../../state/session'
 import type { EnhanceMode } from '../../types'
 
 interface Rendered<T> {
@@ -49,11 +49,32 @@ export function useScanPreview(draft: Draft) {
   })
 }
 
+/**
+ * Traces the page border again after the user moved the corners, so the crop shows the curve that
+ * will be flattened. Until then (or if it fails) rendering traces it itself.
+ */
+export function useOutline(draft: Draft) {
+  const { corners, dewarp = 'off', outline } = draft.params
+  const needed = outline === undefined && dewarp !== 'off' && isValidQuad(corners)
+  const trace = useEffectEvent(async () => {
+    const traced = await scanner.trace({ key: draft.id, source: draft.source, corners })
+    const current = useSession.getState().drafts.find((item) => item.id === draft.id)
+    // `corners` changes identity whenever they are edited: ignore a border traced for older ones.
+    if (current?.params.corners !== corners) return
+    const outline = traced && keepUnmovedSides(traced, corners, current.previousBorder)
+    updateDraft(draft.id, { params: { corners, outline } })
+  })
+  useEffect(() => {
+    if (needed) trace().catch((error: unknown) => console.warn('Could not trace the page border:', error))
+  }, [needed, corners])
+}
+
 /** Small renders of the page with each filter, for the filter picker. */
 export function useFilterVariants(draft: Draft) {
-  const { corners, aspect, rotation } = draft.params
-  const key = isValidQuad(corners) ? `${draft.id}|${JSON.stringify({ corners, aspect, rotation })}` : null
+  const { params } = draft
+  // The filter does not matter here: picking one must not render all of them again.
+  const key = isValidQuad(params.corners) ? `${draft.id}|${JSON.stringify({ ...params, filter: null })}` : null
   return useWorkerResult<Record<EnhanceMode, Blob>>(key, () =>
-    scanner.variants({ key: draft.id, source: draft.source, corners, aspect, rotation, side: 220 }),
+    scanner.variants({ key: draft.id, source: draft.source, params, side: 220 }),
   )
 }

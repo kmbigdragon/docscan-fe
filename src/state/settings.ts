@@ -1,10 +1,12 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AspectKey, EnhanceMode, PdfPageSize } from '../types'
+import type { AspectKey, DewarpMode, EnhanceMode, PdfPageSize } from '../types'
 
 export interface Settings {
   defaultFilter: EnhanceMode
   defaultAspect: AspectKey
+  /** Flattening of curved pages (open books) for new photos. */
+  defaultDewarp: DewarpMode
   /** Capture automatically once the detected outline stays still. */
   autoCapture: boolean
   /**
@@ -22,6 +24,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   defaultFilter: 'magic',
   defaultAspect: 'auto',
+  defaultDewarp: 'auto',
   autoCapture: true,
   smartDetect: true,
   maxSourceSide: 3000,

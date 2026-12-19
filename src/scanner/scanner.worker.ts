@@ -2,11 +2,20 @@
 // decodes and encodes images itself (createImageBitmap + OffscreenCanvas), so the page only ever
 // handles Blobs and never blocks on a 12-megapixel photo.
 
-import { AspectRatio, createDocScanner, type DocScanner, type Quad, type RgbaImage } from 'docscan'
+import {
+  AspectRatio,
+  createDocScanner,
+  type DocScanner,
+  type Point,
+  type Quad,
+  type RgbaImage,
+  type TracedOutline,
+} from 'docscan'
 import wasmUrl from 'docscan/docscan.wasm?url'
 import type { PageSegmenter } from 'docscan-ml'
 import modelWasmUrl from 'docscan-ml/docscan-ml.wasm?url'
-import type { AspectKey, Detection, EnhanceMode, NormQuad, RenderParams, Rotation } from '../types'
+import { FULL_FRAME } from '../lib/geometry'
+import type { AspectKey, Detection, EnhanceMode, NormQuad, PageOutline, RenderParams, Rotation } from '../types'
 import type { Method, ScannerApi, WorkerRequest, WorkerResponse } from './protocol'
 
 const scannerReady = createDocScanner({ locateFile: () => wasmUrl })
@@ -146,8 +155,23 @@ const jpeg = (canvas: OffscreenCanvas, quality: number) => canvas.convertToBlob(
 
 // ---- docscan calls ---------------------------------------------------------------------------
 
-function toPixels(corners: NormQuad, width: number, height: number): Quad {
-  return corners.map(({ x, y }) => ({ x: x * width, y: y * height })) as Quad
+type Size = { width: number; height: number }
+
+const toPixels = (points: readonly Point[], { width, height }: Size) => points.map(({ x, y }) => ({ x: x * width, y: y * height }))
+
+const normalize = (points: readonly Point[], { width, height }: Size) =>
+  points.map(({ x, y }) => ({ x: x / width, y: y / height }))
+
+const toOutline = ({ sides, curved }: TracedOutline, size: Size): PageOutline => ({
+  sides: sides.map((side) => normalize(side, size)) as PageOutline['sides'],
+  curved,
+})
+
+const isFullFrame = (corners: NormQuad) => corners.every((p, i) => p.x === FULL_FRAME[i].x && p.y === FULL_FRAME[i].y)
+
+/** The page border between corners that stay where they are. */
+function trace(scanner: DocScanner, image: ImageData, corners: NormQuad): PageOutline {
+  return toOutline(scanner.traceOutline(image, toPixels(corners, image) as Quad, { fixedCorners: true }), image)
 }
 
 function detectIn(scanner: DocScanner, image: ImageData, model: PageSegmenter | undefined, minAreaRatio?: number): Detection {
@@ -155,20 +179,44 @@ function detectIn(scanner: DocScanner, image: ImageData, model: PageSegmenter | 
   return {
     found,
     confidence,
-    corners: corners.map(({ x, y }) => ({ x: x / image.width, y: y / image.height })) as NormQuad,
+    corners: normalize(corners, image) as NormQuad,
     usedModel: usedPageMask,
+    outline: null,
   }
 }
 
-function warp(scanner: DocScanner, image: ImageData, corners: NormQuad, aspect: AspectKey, maxOutputSize?: number) {
-  return scanner.warp(image, toPixels(corners, image.width, image.height), {
-    aspectRatio: ASPECT_RATIOS[aspect],
-    maxOutputSize,
-  })
+/** The whole photo has no border to follow. */
+const traceCrop = (scanner: DocScanner, image: ImageData, corners: NormQuad) =>
+  isFullFrame(corners) ? null : trace(scanner, image, corners)
+
+/** Detection on a photo: also follows the border, which may bend and correct the corners. */
+function detectPage(scanner: DocScanner, image: ImageData, model: PageSegmenter | undefined): Detection {
+  const detection = detectIn(scanner, image, model)
+  if (!detection.found) return detection
+  const traced = scanner.traceOutline(image, toPixels(detection.corners, image) as Quad)
+  // A flat page keeps the detected corners: they are more accurate on straight borders. What little
+  // the border bends between them is kept for the `always` mode.
+  if (!traced.curved) return { ...detection, outline: { sides: trace(scanner, image, detection.corners).sides, curved: false } }
+  return { ...detection, corners: normalize(traced.corners, image) as NormQuad, outline: toOutline(traced, image) }
+}
+
+/** Cuts the page out and flattens it, along its curved border if asked to. */
+function flatten(scanner: DocScanner, image: ImageData, params: RenderParams, maxOutputSize?: number) {
+  const { corners, aspect, dewarp = 'off' } = params
+  const options = { aspectRatio: ASPECT_RATIOS[aspect], maxOutputSize }
+  const quad = toPixels(corners, image) as Quad
+  if (dewarp !== 'off') {
+    const outline = params.outline === undefined ? traceCrop(scanner, image, corners) : params.outline
+    if (outline && (outline.curved || dewarp === 'always')) {
+      const sides = outline.sides.map((side) => toPixels(side, image)) as PageOutline['sides']
+      return scanner.dewarp(image, { corners: quad, sides }, options)
+    }
+  }
+  return scanner.warp(image, quad, options)
 }
 
 function renderPage(scanner: DocScanner, image: ImageData, params: RenderParams, maxOutputSize?: number) {
-  const page = warp(scanner, image, params.corners, params.aspect, maxOutputSize)
+  const page = flatten(scanner, image, params, maxOutputSize)
   return paint(params.filter === 'none' ? page : scanner.enhance(page, params.filter), params.rotation)
 }
 
@@ -195,7 +243,7 @@ const handlers: Handlers = {
     original.close()
 
     // Work from the local canvas: a cached bitmap may be evicted by another request meanwhile.
-    const detection = detectIn(scanner, pixels(drawScaled(canvas, DETECT_SIDE)), model)
+    const detection = detectPage(scanner, pixels(drawScaled(canvas, DETECT_SIDE)), model)
     remember(key, { bitmap: await createImageBitmap(canvas) })
     const [source, thumb] = await Promise.all([jpeg(canvas, 0.92), jpeg(drawScaled(canvas, THUMB_SIDE), 0.8)])
     return { source, width: canvas.width, height: canvas.height, thumb, detection }
@@ -205,7 +253,13 @@ const handlers: Handlers = {
     const scanner = await scannerReady
     const model = await modelFor(useModel)
     const { bitmap } = await getSource(key, source)
-    return detectIn(scanner, pixels(drawScaled(bitmap, DETECT_SIDE)), model)
+    return detectPage(scanner, pixels(drawScaled(bitmap, DETECT_SIDE)), model)
+  },
+
+  async trace({ key, source, corners }) {
+    const scanner = await scannerReady
+    const { bitmap } = await getSource(key, source)
+    return traceCrop(scanner, pixels(drawScaled(bitmap, DETECT_SIDE)), corners)
   },
 
   async detectFrame({ frame, useModel }) {
@@ -226,11 +280,11 @@ const handlers: Handlers = {
     return { image, width: canvas.width, height: canvas.height, thumb }
   },
 
-  async variants({ key, source, corners, aspect, rotation, side }) {
+  async variants({ key, source, params, side }) {
     const scanner = await scannerReady
-    const page = warp(scanner, previewOf(await getSource(key, source)), corners, aspect, side)
+    const page = flatten(scanner, previewOf(await getSource(key, source)), params, side)
     const blobs = await Promise.all(
-      FILTER_MODES.map((mode) => jpeg(paint(mode === 'none' ? page : scanner.enhance(page, mode), rotation), 0.8)),
+      FILTER_MODES.map((mode) => jpeg(paint(mode === 'none' ? page : scanner.enhance(page, mode), params.rotation), 0.8)),
     )
     return Object.fromEntries(FILTER_MODES.map((mode, i) => [mode, blobs[i]])) as Record<EnhanceMode, Blob>
   },

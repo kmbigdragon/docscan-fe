@@ -48,6 +48,7 @@ export const scanner = {
   detect: (payload: Request<'detect'>) => call('detect', { ...payload, useModel: modelAllowed() }),
   /** The frame's pixels are transferred to the worker: don't reuse `frame` afterwards. */
   detectFrame: (frame: ImageData) => call('detectFrame', { frame, useModel: modelAllowed() }, [frame.data.buffer]),
+  trace: (payload: ScannerApi['trace']['req']) => call('trace', payload),
   render: (payload: ScannerApi['render']['req']) => call('render', payload),
   variants: (payload: ScannerApi['variants']['req']) => call('variants', payload),
   release: (key: string) => call('release', { key }),

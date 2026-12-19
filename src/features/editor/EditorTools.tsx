@@ -14,7 +14,7 @@ import { FULL_FRAME, isValidQuad } from '../../lib/geometry'
 import { scanner } from '../../scanner/client'
 import { notifyError } from '../../state/actions'
 import { updateDraft, useSession, type Draft } from '../../state/session'
-import { ASPECTS, FILTERS, LOW_CONFIDENCE, type EnhanceMode, type Rotation } from '../../types'
+import { ASPECTS, DEWARP_MODES, FILTERS, isFlattened, LOW_CONFIDENCE, type EnhanceMode, type Rotation } from '../../types'
 import { useObjectUrl } from '../../storage/hooks'
 import { Chip, PanelLabel, ToolButton } from './controls'
 import { useFilterVariants } from './usePreview'
@@ -24,13 +24,13 @@ export function CropTools({ draft }: { draft: Draft }) {
 
   const autoDetect = async () => {
     if (draft.detection) {
-      updateDraft(draft.id, { params: { corners: draft.detection.corners } })
+      updateDraft(draft.id, { params: { corners: draft.detection.corners, outline: draft.detection.outline } })
       return
     }
     setDetecting(true)
     try {
       const detection = await scanner.detect({ key: draft.id, source: draft.source })
-      updateDraft(draft.id, { detection, params: { corners: detection.corners } })
+      updateDraft(draft.id, { detection, params: { corners: detection.corners, outline: detection.outline } })
     } catch (error) {
       notifyError('Không nhận diện được', error)
     } finally {
@@ -59,8 +59,31 @@ export function CropTools({ draft }: { draft: Draft }) {
           ))}
         </div>
       </div>
+      <div>
+        <PanelLabel>Nắn trang cong</PanelLabel>
+        <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 lg:flex-wrap">
+          {DEWARP_MODES.map(({ value, label }) => (
+            <Chip
+              key={value}
+              selected={(draft.params.dewarp ?? 'off') === value}
+              onClick={() => updateDraft(draft.id, { params: { dewarp: value } })}
+            >
+              {label}
+            </Chip>
+          ))}
+        </div>
+        <p className="mt-2 hidden text-xs leading-snug text-white/50 lg:block">{dewarpHint(draft)}</p>
+      </div>
     </div>
   )
+}
+
+function dewarpHint({ params }: Draft): string {
+  const { dewarp = 'off', outline } = params
+  if (dewarp === 'off') return 'Chỉ nắn phối cảnh. Bật để làm phẳng trang sách, giấy cong.'
+  if (outline === undefined) return 'Đang dò mép giấy…'
+  if (isFlattened(params)) return 'Trang được làm phẳng theo đường mép cong.'
+  return 'Không thấy mép cong rõ nên chỉ nắn phối cảnh. Nếu trang bị cong, hãy kéo 4 góc về đúng góc giấy.'
 }
 
 function DetectionStatus({ draft }: { draft: Draft }) {
